@@ -2,16 +2,35 @@
 <html lang="pt-br">
 <head>
   <meta charset="UTF-8">
-  <title>Meu Tour 360</title>
+  <title>Tour 360</title>
   <style>
     body { margin: 0; overflow: hidden; }
+
+    /* Botões simples */
+    #ui {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+    }
+
+    button {
+      display: block;
+      margin-bottom: 10px;
+      padding: 10px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
+<div id="ui">
+  <button onclick="trocarCena('T1AH01.jpg')">T1AH01</button>
+  <button onclick="trocarCena('T1AH08.jpg')">T1AH08</button>
+</div>
+
 <script type="module">
 
-// Importa Three.js via CDN
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.158/build/three.module.js';
 
 // Cena
@@ -25,19 +44,20 @@ const camera = new THREE.PerspectiveCamera(
   1100
 );
 
-// Render
+// Renderer
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
-// Geometria da esfera
+// Esfera
 const geometry = new THREE.SphereGeometry(500, 60, 40);
-
-// INVERTER a esfera (importante!)
 geometry.scale(-1, 1, 1);
 
-// Textura
-const texture = new THREE.TextureLoader().load('panorama.JPG');
+// Loader
+const loader = new THREE.TextureLoader();
+
+// TEXTURA INICIAL
+let texture = loader.load('T1AH01.jpg');
 
 // Material
 const material = new THREE.MeshBasicMaterial({ map: texture });
@@ -46,13 +66,20 @@ const material = new THREE.MeshBasicMaterial({ map: texture });
 const sphere = new THREE.Mesh(geometry, material);
 scene.add(sphere);
 
-// CONTROLE COM MOUSE
+// 🔥 FUNÇÃO PARA TROCAR IMAGEM
+window.trocarCena = function(nomeImagem) {
+  loader.load(nomeImagem, (novaTextura) => {
+    material.map = novaTextura;
+    material.needsUpdate = true;
+  });
+};
+
+// CONTROLES (igual antes)
 let isUserInteracting = false;
 let lon = 0, lat = 0;
 let onPointerDownLon = 0, onPointerDownLat = 0;
 let onPointerDownX = 0, onPointerDownY = 0;
 
-// Mouse down
 document.addEventListener('pointerdown', (event) => {
   isUserInteracting = true;
   onPointerDownX = event.clientX;
@@ -61,7 +88,6 @@ document.addEventListener('pointerdown', (event) => {
   onPointerDownLat = lat;
 });
 
-// Mouse move
 document.addEventListener('pointermove', (event) => {
   if (isUserInteracting) {
     lon = (onPointerDownX - event.clientX) * 0.1 + onPointerDownLon;
@@ -69,12 +95,10 @@ document.addEventListener('pointermove', (event) => {
   }
 });
 
-// Mouse up
 document.addEventListener('pointerup', () => {
   isUserInteracting = false;
 });
 
-// Atualização da câmera
 function updateCamera() {
   lat = Math.max(-85, Math.min(85, lat));
   const phi = THREE.MathUtils.degToRad(90 - lat);
@@ -89,7 +113,6 @@ function updateCamera() {
   camera.lookAt(camera.target);
 }
 
-// Loop
 function animate() {
   requestAnimationFrame(animate);
   updateCamera();
@@ -98,7 +121,6 @@ function animate() {
 
 animate();
 
-// Resize
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
