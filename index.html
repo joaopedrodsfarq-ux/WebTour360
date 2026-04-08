@@ -25,8 +25,8 @@
 <body>
 
 <div id="ui">
-  <button onclick="trocarCena('T1AH01.jpg')">T1AH01</button>
-  <button onclick="trocarCena('T1AH08.jpg')">T1AH08</button>
+  <button onclick="trocarCena('T1AH01.JPG')">T1AH01</button>
+  <button onclick="trocarCena('T1AH08.JPG')">T1AH08</button>
 </div>
 
 <script type="module">
@@ -57,7 +57,7 @@ geometry.scale(-1, 1, 1);
 const loader = new THREE.TextureLoader();
 
 // TEXTURA INICIAL
-let texture = loader.load('T1AH01.jpg');
+let texture = loader.load('T1AH01.JPG');
 
 // Material
 const material = new THREE.MeshBasicMaterial({ map: texture });
