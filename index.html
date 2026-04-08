@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Meu Tour 360</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+  </style>
+</head>
+<body>
+
+<script type="module">
+
+// Importa Three.js via CDN
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.158/build/three.module.js';
+
+// Cena
+const scene = new THREE.Scene();
+
+// Câmera
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  1,
+  1100
+);
+
+// Render
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Geometria da esfera
+const geometry = new THREE.SphereGeometry(500, 60, 40);
+
+// INVERTER a esfera (importante!)
+geometry.scale(-1, 1, 1);
+
+// Textura
+const texture = new THREE.TextureLoader().load('panorama.jpg');
+
+// Material
+const material = new THREE.MeshBasicMaterial({ map: texture });
+
+// Mesh
+const sphere = new THREE.Mesh(geometry, material);
+scene.add(sphere);
+
+// CONTROLE COM MOUSE
+let isUserInteracting = false;
+let lon = 0, lat = 0;
+let onPointerDownLon = 0, onPointerDownLat = 0;
+let onPointerDownX = 0, onPointerDownY = 0;
+
+// Mouse down
+document.addEventListener('pointerdown', (event) => {
+  isUserInteracting = true;
+  onPointerDownX = event.clientX;
+  onPointerDownY = event.clientY;
+  onPointerDownLon = lon;
+  onPointerDownLat = lat;
+});
+
+// Mouse move
+document.addEventListener('pointermove', (event) => {
+  if (isUserInteracting) {
+    lon = (onPointerDownX - event.clientX) * 0.1 + onPointerDownLon;
+    lat = (event.clientY - onPointerDownY) * 0.1 + onPointerDownLat;
+  }
+});
+
+// Mouse up
+document.addEventListener('pointerup', () => {
+  isUserInteracting = false;
+});
+
+// Atualização da câmera
+function updateCamera() {
+  lat = Math.max(-85, Math.min(85, lat));
+  const phi = THREE.MathUtils.degToRad(90 - lat);
+  const theta = THREE.MathUtils.degToRad(lon);
+
+  camera.target = new THREE.Vector3(
+    500 * Math.sin(phi) * Math.cos(theta),
+    500 * Math.cos(phi),
+    500 * Math.sin(phi) * Math.sin(theta)
+  );
+
+  camera.lookAt(camera.target);
+}
+
+// Loop
+function animate() {
+  requestAnimationFrame(animate);
+  updateCamera();
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// Resize
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+</script>
+
+</body>
+</html>
